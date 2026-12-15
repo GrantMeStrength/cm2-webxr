@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connection Machine CM-2 in WebXR</title>
+  <meta name="description" content="View a life-sized Thinking Machines CM-2 in a 1987 research lab, in your browser or in VR and AR on Meta Quest.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="overlay">
+    <h1>Connection Machine CM-2</h1>
+    <p class="sub">Thinking Machines Corporation, 1987 &middot; 65,536 processors &middot; 4,096 LEDs</p>
+    <div id="status" role="status">Loading model&hellip; <span id="progress">0%</span></div>
+    <div id="controls" hidden>
+      <button id="enter-vr" type="button" hidden>Enter VR</button>
+      <button id="enter-ar" type="button" hidden>View in your room (AR)</button>
+      <label class="toggle"><input id="machine-only" type="checkbox"> Machine only</label>
+    </div>
+    <p id="xr-note" class="note"></p>
+    <details class="help">
+      <summary>Controls</summary>
+      <ul>
+        <li><b>Desktop:</b> drag to orbit, scroll to zoom, right-drag to pan.</li>
+        <li><b>VR:</b> left stick to walk, right stick to turn, A or X to show or hide the room.</li>
+        <li><b>AR:</b> point and pull the trigger (or pinch) at the floor to place the machine; right stick to rotate it.</li>
+      </ul>
+    </details>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
