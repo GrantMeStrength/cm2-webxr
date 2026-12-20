@@ -88,3 +88,47 @@ button:hover {
   margin: 6px 0 0;
   padding-left: 18px;
 }
+
+#overlay {
+  z-index: 1;
+  max-width: min(360px, calc(100vw - 68px));
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+#exhibit-controls:not([hidden]), .exhibit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+#exhibit-controls { margin-top: 10px; }
+#exhibit-stop {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px;
+  color: #fff;
+  background: #262a31;
+  border: 1px solid #686f7b;
+  border-radius: 5px;
+  font: inherit;
+}
+#exhibit-panel {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 22px;
+  border: 1px solid #e45e45;
+  border-radius: 12px;
+  background: #13161b;
+  color: #fff;
+}
+#exhibit-panel::backdrop { background: #0008; }
+#exhibit-panel h2 { margin: 0 44px 12px 0; }
+.close-panel { position: absolute; right: 14px; top: 14px; }
+.detail {
+  white-space: pre-wrap;
+  color: #ffd37f;
+  background: #1f232b;
+  padding: 10px 12px;
+}
+.audio-status:empty { display: none; }

@@ -3,6 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { installExhibits, keyboardWalk } from './exhibits.js?v=1';
+import { entries } from './exhibit-data.js?v=1';
+import { prepareTerminal, lifeSteps } from './life.js?v=1';
 
 // LED playback contract from the Vision Pro asset guide: 240 frames of 4,096 LSB-first bits,
 // played at 12 updates per second using every second frame (a 10-second loop).
@@ -75,6 +78,22 @@ const footprint = new THREE.Vector3();
 const roomBox = new THREE.Box3();
 let xrMode = null;
 let needsArPlacement = false;
+let exhibits;
+let updateTerminal = () => {};
+
+function resetDesktop() {
+  camera.position.copy(DESKTOP_EYE);
+  controls.target.copy(machineCenter);
+  controls.update();
+}
+
+const walk = keyboardWalk({
+  camera, controls, renderer, speed: WALK_SPEED, reset: resetDesktop,
+  constrain(position) {
+    position.x = THREE.MathUtils.clamp(position.x, roomBox.min.x, roomBox.max.x);
+    position.z = THREE.MathUtils.clamp(position.z, roomBox.min.z, roomBox.max.z);
+  },
+});
 
 function onProgress(event) {
   if (event.lengthComputable) ui.progress.textContent = `${Math.round((event.loaded / event.total) * 100)}%`;
@@ -150,6 +169,7 @@ function updateLeds(seconds) {
 
 function applyRoomVisibility() {
   environment.visible = xrMode !== 'ar' && !ui.machineOnly.checked;
+  exhibits?.setRoomVisible(environment.visible);
 }
 
 // ---- XR ----------------------------------------------------------------------------------
@@ -197,6 +217,7 @@ function placeMachine(point) {
 }
 
 function onSelect(controller) {
+  if (exhibits?.select(controller)) return;
   const hit = floorHit(controller, new THREE.Vector3());
   if (!hit) return;
   if (xrMode === 'ar') {
@@ -325,6 +346,7 @@ function frame(timestamp) {
   timer.update(timestamp);
   const dt = Math.min(timer.getDelta(), 0.1);
   updateLeds(timer.getElapsed());
+  if (environment.visible) updateTerminal(timer.getElapsed());
   if (xrMode) {
     if (needsArPlacement) {
       const eye = headPosition();
@@ -339,6 +361,7 @@ function frame(timestamp) {
     updateReticle();
   } else {
     controls.update();
+    walk(dt);
   }
   renderer.render(scene, camera);
 }
@@ -363,6 +386,19 @@ try {
   ledBytes = new Uint8Array(leds);
   if (ledBytes.length !== SOURCE_FRAMES * FRAME_BYTES) throw new Error('The LED animation file has an unexpected size.');
   prepareLab(gltf);
+  updateTerminal = prepareTerminal(lab);
+  const terminal = entries.find(entry => entry.id === 'terminal');
+  terminal.steps = lifeSteps.map((step, index) => index === 0 ? { ...step, body: terminal.body } : step);
+  exhibits = installExhibits({
+    entries, scene, lab, renderer, camera, mode: () => xrMode,
+    visit(entry) {
+      camera.position.fromArray(entry.view);
+      controls.target.fromArray(entry.position);
+      controls.update();
+      renderer.domElement.focus();
+    },
+  });
+  applyRoomVisibility();
   ui.status.hidden = true;
   ui.controls.hidden = false;
   await setupXrButtons();

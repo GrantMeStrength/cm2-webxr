@@ -13,11 +13,13 @@ A life-sized Thinking Machines CM-2 in a plausible 1987 research lab, viewable i
 
 | Mode | Control |
 |------|---------|
-| Desktop | Drag to orbit, scroll to zoom, right-drag to pan. |
+| Desktop | Drag to orbit, scroll to zoom, right-drag to pan. W/S or ↑/↓ to walk, A/D to sidestep, Q/E or ←/→ to turn, R to reset. |
 | VR | Left thumbstick to walk, right thumbstick to snap-turn, trigger at the floor to teleport, A or X to show or hide the room. |
 | AR | Trigger (or pinch) at the floor to place the machine, right thumbstick to rotate it. |
 
 ## How it works
+
+Use the exhibit menu or a numbered marker for information and original Vision Pro narration. In VR or AR, select a marker with the controller and use the buttons on the floating card. The lab terminal cycles the original Star Lisp listing and Game of Life generations. Its exhibit also lets you step through the generations manually.
 
 - `index.html` and `main.js` use [three.js](https://threejs.org/) 0.187 from a CDN, so the site has no build step.
 - `assets/cm2_lab.glb` is exported from the same v11 scene as the Vision Pro app's USDZ. The room uses its baked lighting as unlit textures. The cabinet keeps physically based materials and is lit in real time, so it also looks right in passthrough.
@@ -50,4 +52,4 @@ A life-sized Thinking Machines CM-2 in a plausible 1987 research lab, viewable i
 
 ## Status
 
-This is a proof of concept. It was tested in desktop Edge and with the [Immersive Web Emulation Runtime](https://github.com/meta-quest/immersive-web-emulation-runtime) emulating a Quest 3, but not yet on a physical headset. Possible next steps include KTX2 texture compression to reduce GPU memory, the Vision Pro app's information points, and hit-test placement on real surfaces.
+Possible next steps include KTX2 texture compression to reduce GPU memory and hit-test placement on real surfaces.
